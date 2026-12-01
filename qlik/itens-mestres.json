@@ -1,0 +1,130 @@
+{
+  "medidas": [
+    {
+      "nome": "Total Bruto",
+      "expressao": "Sum(ValorBruto)",
+      "formato": "R$ #.##0",
+      "descricao": "Venda bruta (preço × quantidade)."
+    },
+    {
+      "nome": "Total Líquido",
+      "expressao": "Sum(ValorLiquido)",
+      "formato": "R$ #.##0",
+      "descricao": "Venda com desconto."
+    },
+    {
+      "nome": "Desconto Concedido",
+      "expressao": "Sum(ValorBruto) - Sum(ValorLiquido)",
+      "formato": "R$ #.##0",
+      "descricao": "Valor dado em desconto."
+    },
+    {
+      "nome": "% Desconto",
+      "expressao": "1 - Sum(ValorLiquido) / Sum(ValorBruto)",
+      "formato": "#.##0,0%",
+      "descricao": "Desconto médio sobre a venda bruta."
+    },
+    {
+      "nome": "Itens Vendidos",
+      "expressao": "Sum(Qtd)",
+      "formato": "#.##0",
+      "descricao": "Quantidade de peças vendidas."
+    },
+    {
+      "nome": "Ticket Médio por Item",
+      "expressao": "Sum(ValorBruto) / Count({<TipoRegistro = {'Venda'}>} ID)",
+      "formato": "R$ #.##0,00",
+      "descricao": "Venda bruta média por item vendido."
+    },
+    {
+      "nome": "Meta",
+      "expressao": "Sum(Meta)",
+      "formato": "R$ #.##0",
+      "descricao": "Meta de venda bruta do período."
+    },
+    {
+      "nome": "% da Meta",
+      "expressao": "Sum(ValorBruto) / Sum(Meta)",
+      "formato": "#.##0,0%",
+      "descricao": "Venda bruta sobre a meta."
+    },
+    {
+      "nome": "Vendas Ano Atual",
+      "expressao": "Sum({<Ano = {$(=Max(Ano))}, Mes =, MesAno =>} ValorLiquido)",
+      "formato": "R$ #.##0",
+      "descricao": "Venda líquida do ano mais recente da seleção."
+    },
+    {
+      "nome": "Vendas Ano Anterior",
+      "expressao": "Sum({<Ano = {$(=Max(Ano) - 1)}, Mes =, MesAno =>} ValorLiquido)",
+      "formato": "R$ #.##0",
+      "descricao": "Venda líquida do ano anterior."
+    },
+    {
+      "nome": "% Crescimento",
+      "expressao": "Sum({<Ano = {$(=Max(Ano))}, Mes =, MesAno =>} ValorLiquido) / Sum({<Ano = {$(=Max(Ano) - 1)}, Mes =, MesAno =>} ValorLiquido) - 1",
+      "formato": "+#.##0,0%;-#.##0,0%",
+      "descricao": "Crescimento da venda líquida contra o ano anterior."
+    },
+    {
+      "nome": "% das Vendas",
+      "expressao": "Sum(ValorLiquido) / Sum(TOTAL ValorLiquido)",
+      "formato": "#.##0,0%",
+      "descricao": "Participação na venda líquida total."
+    },
+    {
+      "nome": "Itens Top 2 Produtos",
+      "expressao": "Sum({<Produto = {\"=Rank(Sum(Qtd)) <= 2\"}>} Qtd)",
+      "formato": "#.##0",
+      "descricao": "Peças vendidas dos 2 produtos mais vendidos."
+    },
+    {
+      "nome": "Clientes Ativos",
+      "expressao": "Count(DISTINCT {<TipoRegistro = {'Venda'}>} ClienteID)",
+      "formato": "#.##0",
+      "descricao": "Clientes com pelo menos uma compra."
+    },
+    {
+      "nome": "Prazo Médio de Envio (dias)",
+      "expressao": "Avg({<TipoRegistro = {'Venda'}>} DiasEnvio)",
+      "formato": "#.##0,0",
+      "descricao": "Dias entre a venda e o envio."
+    },
+    {
+      "nome": "Idade Média do Cliente",
+      "expressao": "Avg(Aggr(Only(IdadeCliente), ClienteID))",
+      "formato": "#.##0",
+      "descricao": "Idade média dos clientes que compraram."
+    }
+  ],
+  "dimensoes": [
+    {
+      "nome": "Loja",
+      "campo": "Loja"
+    },
+    {
+      "nome": "Produto",
+      "campo": "Produto"
+    },
+    {
+      "nome": "Tamanho",
+      "campo": "Tamanho"
+    },
+    {
+      "nome": "UF do Cliente",
+      "campo": "ClienteUF"
+    },
+    {
+      "nome": "Faixa Etária",
+      "campo": "FaixaEtaria"
+    },
+    {
+      "nome": "Sexo",
+      "campo": "SexoCliente"
+    },
+    {
+      "nome": "Mês/Ano",
+      "campo": "MesAno"
+    }
+  ]
+}

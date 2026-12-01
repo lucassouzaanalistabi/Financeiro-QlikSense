@@ -1,0 +1,92 @@
+///$tab Main
+// ============================================================================
+// Vendas e Metas · etapa 2 (Transform + modelo do app)
+// Vendas e metas numa tabela fato única (venda por item + meta diária por loja),
+// ligada a um calendário completo. Assim a meta dos dias sem venda também conta.
+// Conexão: 2 - QVD -> dados\qvd
+// ============================================================================
+SET ThousandSep='.';
+SET DecimalSep=',';
+SET MoneyThousandSep='.';
+SET MoneyDecimalSep=',';
+SET MoneyFormat='R$#.##0,00;-R$#.##0,00';
+SET DateFormat='DD/MM/YYYY';
+SET FirstWeekDay=6;
+SET CollationLocale='pt-BR';
+SET MonthNames='jan;fev;mar;abr;mai;jun;jul;ago;set;out;nov;dez';
+SET LongMonthNames='janeiro;fevereiro;março;abril;maio;junho;julho;agosto;setembro;outubro;novembro;dezembro';
+SET DayNames='seg;ter;qua;qui;sex;sáb;dom';
+SET NumericalAbbreviation='3:mil;6:mi;9:bi';
+SET vQVD = 'lib://2 - QVD/';
+
+///$tab Fato
+Fato:
+LOAD 'Venda'                                        AS TipoRegistro,
+     ID,
+     ProdutoID,
+     Produto,
+     Tamanho,
+     ClienteID,
+     LojaID,
+     Loja,
+     UF                                             AS UFLoja,
+     Data,
+     Qtd,
+     Desconto,
+     VlUnitario,
+     DataEnvio,
+     DataEnvio - Data                               AS DiasEnvio,
+     ValorBruto,
+     ValorBruto * (1 - Desconto)                    AS ValorLiquido
+FROM [$(vQVD)Vendas.qvd] (qvd);
+
+CONCATENATE (Fato)
+LOAD 'Meta'                                         AS TipoRegistro,
+     Data,
+     Loja,
+     Meta
+FROM [$(vQVD)Meta.qvd] (qvd);
+
+///$tab Clientes
+// dimensão de clientes com faixa etária (idade na data de hoje)
+Clientes:
+LOAD DISTINCT
+     ClienteID,
+     ClienteCidade,
+     ClienteUF,
+     ClienteUF & ', Brasil'                         AS ClienteUFMapa,
+     DataNascimentoCliente,
+     If(SexoCliente = 'F', 'Feminino', 'Masculino') AS SexoCliente,
+     Age(Today(), DataNascimentoCliente)            AS IdadeCliente,
+     Dual(
+       If(Age(Today(), DataNascimentoCliente) < 25, 'Até 24',
+       If(Age(Today(), DataNascimentoCliente) < 35, '25 a 34',
+       If(Age(Today(), DataNascimentoCliente) < 45, '35 a 44',
+       If(Age(Today(), DataNascimentoCliente) < 60, '45 a 59', '60 ou mais')))),
+       If(Age(Today(), DataNascimentoCliente) < 25, 1,
+       If(Age(Today(), DataNascimentoCliente) < 35, 2,
+       If(Age(Today(), DataNascimentoCliente) < 45, 3,
+       If(Age(Today(), DataNascimentoCliente) < 60, 4, 5)))))   AS FaixaEtaria
+FROM [$(vQVD)Vendas.qvd] (qvd);
+
+///$tab Calendário
+Datas:
+LOAD Min(Data) AS MinData, Max(Data) AS MaxData RESIDENT Fato;
+LET vMin = Floor(Peek('MinData', 0, 'Datas'));
+LET vMax = Floor(Peek('MaxData', 0, 'Datas'));
+DROP TABLE Datas;
+
+Calendario:
+LOAD Data,
+     Year(Data)                                     AS Ano,
+     Month(Data)                                    AS Mes,
+     Date(MonthStart(Data), 'MMM YYYY')             AS MesAno,
+     'T' & Ceil(Month(Data) / 3)                    AS Trimestre,
+     'S' & Ceil(Month(Data) / 6)                    AS Semestre,
+     WeekDay(Data)                                  AS DiaSemana;
+LOAD Date($(vMin) + RecNo() - 1)                    AS Data
+AUTOGENERATE $(vMax) - $(vMin) + 1;
+
+///$tab Variáveis
+SET vAnoAtual   = =Max(Ano);
+SET vAnoAnterior = =Max(Ano) - 1;

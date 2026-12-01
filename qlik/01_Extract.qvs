@@ -1,0 +1,58 @@
+///$tab Main
+// ============================================================================
+// Vendas e Metas · etapa 1 (Extract): planilha -> QVD
+// Dados 100% fictícios (gerar_dados.py). Conexões de pasta:
+//   1 - Extract -> dados        2 - QVD -> dados\qvd
+// ============================================================================
+SET ThousandSep='.';
+SET DecimalSep=',';
+SET MoneyThousandSep='.';
+SET MoneyDecimalSep=',';
+SET MoneyFormat='R$#.##0,00;-R$#.##0,00';
+SET DateFormat='DD/MM/YYYY';
+SET FirstWeekDay=6;
+SET CollationLocale='pt-BR';
+SET MonthNames='jan;fev;mar;abr;mai;jun;jul;ago;set;out;nov;dez';
+SET LongMonthNames='janeiro;fevereiro;março;abril;maio;junho;julho;agosto;setembro;outubro;novembro;dezembro';
+SET DayNames='seg;ter;qua;qui;sex;sáb;dom';
+
+///$tab Rotinas
+SET vPlanilha = 'lib://1 - Extract/Vendas e Meta.xlsx';
+SET vQVD      = 'lib://2 - QVD/';
+
+SUB GravaQVD(pTabela)
+    STORE [$(pTabela)] INTO [$(vQVD)$(pTabela).qvd] (qvd);
+    DROP TABLE [$(pTabela)];
+END SUB
+
+///$tab Extract
+Vendas:
+LOAD *,
+     VlUnitario * Qtd                       AS ValorBruto;
+LOAD Text(ID)                               AS ID,
+     Text(ProdutoID)                        AS ProdutoID,
+     Text(Produto)                          AS Produto,
+     Text(Tamanho)                          AS Tamanho,
+     Text(ClienteID)                        AS ClienteID,
+     Text(ClienteCidade)                    AS ClienteCidade,
+     Text(ClienteUF)                        AS ClienteUF,
+     Date(DataNascimentoCliente)            AS DataNascimentoCliente,
+     Text(SexoCliente)                      AS SexoCliente,
+     Text(LojaID)                           AS LojaID,
+     Text(Loja)                             AS Loja,
+     Text(UF)                               AS UF,
+     Date(Floor(Data))                      AS Data,
+     Num(Qtd)                               AS Qtd,
+     Num(Desconto)                          AS Desconto,
+     Num(VlUnitario)                        AS VlUnitario,
+     Date(Floor([Data Envio]))              AS DataEnvio
+FROM [$(vPlanilha)] (ooxml, embedded labels, table is Planilha1);
+CALL GravaQVD('Vendas');
+
+Meta:
+LOAD Date(Floor(Data))                      AS Data,
+     Text(Loja)                             AS Loja,
+     Num(Meta)                              AS Meta
+FROM [$(vPlanilha)] (ooxml, embedded labels, table is Meta);
+CALL GravaQVD('Meta');
+TRACE '>> Extract: ok';
