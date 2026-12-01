@@ -4,7 +4,13 @@ Painel de vendas de uma rede de varejo de moda com 6 lojas: quanto cada loja e c
 
 > **Todos os dados são fictícios.** A rede "Loja Exemplo", os produtos, os clientes e os valores foram gerados pelo `gerar_dados.py`.
 
-<!-- prints: entram aqui quando o app for montado -->
+![Visão geral](prints/01-visao-geral.png)
+
+| Lojas e produtos | Clientes e entrega |
+|---|---|
+| ![Lojas e produtos](prints/02-lojas-produtos.png) | ![Clientes e entrega](prints/03-clientes.png) |
+
+O app pronto está em [`qlik/app/`](qlik/app/). O logo é carregado por URL deste repositório, então o `.qvf` abre igual em qualquer Qlik Sense.
 
 ## O que o app responde
 - Quanto a rede vendeu (bruto e líquido), o ticket médio e quantas peças saíram
@@ -34,6 +40,6 @@ dados/Vendas e Meta.xlsx  ->  01_Extract.qvs  ->  dados/qvd/*.qvd  ->  02_App_Ve
 1. `pip install openpyxl` e `python gerar_dados.py`
 2. No Qlik Sense Desktop, crie as conexões de pasta `1 - Extract` → `dados` e `2 - QVD` → `dados\qvd`
 3. Recarregue `qlik/01_Extract.qvs` e depois `qlik/02_App_VendasMetas.qvs`
-4. Crie os itens mestres de `qlik/itens-mestres.json` e monte as telas de `qlik/telas.md`
+4. Ou abra direto o app pronto em `qlik/app/` (itens mestres e telas já montados)
 
 Feito por Lucas Souza e Silva · [Infolytics](https://www.infolytics.com.br) · [@dadoscomlucass](https://www.instagram.com/dadoscomlucass/)
